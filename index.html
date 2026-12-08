@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON PULSE — Cyberpunk Reflex Arcade</title>
+  <meta name="description" content="Dodge, dash, graze, and unleash Pulse Nova in a 60fps neon synthwave web arcade game." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top HUD -->
+  <header class="hud" id="hud" aria-hidden="true">
+    <div class="hud-group">
+      <div class="hud-card">
+        <span class="label">SCORE</span>
+        <span class="value" id="scoreVal">0</span>
+      </div>
+      <div class="hud-card">
+        <span class="label">COMBO</span>
+        <span class="value accent" id="comboVal">x1</span>
+      </div>
+      <div class="hud-card">
+        <span class="label">WAVE</span>
+        <span class="value" id="waveVal">1</span>
+      </div>
+    </div>
+
+    <div class="hud-group right">
+      <div class="nova-meter">
+        <div class="nova-head">
+          <span class="label">PULSE NOVA</span>
+          <span class="nova-hint" id="novaHint">SHIFT / R-CLICK</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="novaFill"></div>
+        </div>
+      </div>
+      <button class="icon-btn" id="soundBtn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- Mobile Nova trigger -->
+  <button class="mobile-nova" id="mobileNova" hidden>⚡ NOVA</button>
+
+  <!-- Start / Game Over Overlay -->
+  <main class="overlay" id="overlay">
+    <div class="panel">
+      <div class="badge">SYNTHWAVE REFLEX ARCADE</div>
+      <h1 class="title">NEON<span>PULSE</span></h1>
+      <p class="subtitle" id="subtitle">
+        Weave through laser waves, graze hazards for combo multipliers, and charge your Pulse Nova.
+      </p>
+
+      <div class="stats-grid" id="finalStats" hidden>
+        <div class="stat-box">
+          <span class="label">SCORE</span>
+          <strong id="finalScore">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label">BEST</span>
+          <strong id="bestScore">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label">MAX COMBO</span>
+          <strong id="finalCombo">x1</strong>
+        </div>
+        <div class="stat-box">
+          <span class="label">RANK</span>
+          <strong class="rank" id="finalRank">A</strong>
+        </div>
+      </div>
+
+      <button class="play-btn" id="playBtn">LAUNCH RUN</button>
+
+      <div class="controls-strip">
+        <div><kbd>MOUSE</kbd> / <kbd>TOUCH</kbd> Steer</div>
+        <div><kbd>SPACE</kbd> / <kbd>CLICK</kbd> Phase Dash</div>
+        <div><kbd>SHIFT</kbd> / <kbd>R-CLICK</kbd> Pulse Nova</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
