@@ -6,6 +6,7 @@
     hud: document.getElementById('hud'),
     overlay: document.getElementById('overlay'),
     playBtn: document.getElementById('playBtn'),
+    pauseBtn: document.getElementById('pauseBtn'),
     soundBtn: document.getElementById('soundBtn'),
     mobileNova: document.getElementById('mobileNova'),
     scoreVal: document.getElementById('scoreVal'),
@@ -105,6 +106,7 @@
 
   const state = {
     running: false,
+    paused: false,
     time: 0,
     score: 0,
     combo: 1,
@@ -211,7 +213,7 @@
   }
 
   function triggerDash() {
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
     const p = state.player;
     if (p.dashCd > 0) return;
     const dx = state.pointer.x - p.x;
@@ -250,6 +252,8 @@
   function startGame() {
     sfx.init();
     state.running = true;
+    state.paused = false;
+    ui.pauseBtn.textContent = '⏸';
     state.time = 0;
     state.score = 0;
     state.combo = 1;
@@ -331,7 +335,7 @@
     state.pointer.y = e.clientY;
   });
   window.addEventListener('pointerdown', (e) => {
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
     if (e.target.closest('button')) return;
     state.pointer.x = e.clientX;
     state.pointer.y = e.clientY;
@@ -339,13 +343,32 @@
     else triggerDash();
   });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
+  function setPaused(paused) {
+    if (!state.running || state.paused === paused) return;
+    state.paused = paused;
+    ui.pauseBtn.textContent = paused ? '▶' : '⏸';
+    if (sfx.ctx) {
+      if (paused && sfx.ctx.state === 'running') sfx.ctx.suspend().catch(() => {});
+      else if (!paused && sfx.ctx.state === 'suspended') sfx.ctx.resume().catch(() => {});
+    }
+    if (!paused) last = performance.now();
+  }
+
+  ui.pauseBtn.addEventListener('click', () => setPaused(!state.paused));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.running) setPaused(true);
+  });
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') {
       e.preventDefault();
       if (!state.running) startGame();
+      else if (state.paused) setPaused(false);
       else triggerDash();
+    } else if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (state.running) setPaused(!state.paused);
     } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') {
-      triggerNova();
+      if (!state.paused) triggerNova();
     }
   });
   ui.playBtn.addEventListener('click', startGame);
@@ -380,7 +403,7 @@
       if (pop.life <= 0) state.popups.splice(i, 1);
     }
 
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
 
     if (state.slowMo > 0) {
       state.slowMo = Math.max(0, state.slowMo - dt);
@@ -631,6 +654,18 @@
       ctx.fillText(pop.text, pop.x, pop.y);
     }
     ctx.globalAlpha = 1;
+    // Paused banner
+    if (state.running && state.paused) {
+      ctx.fillStyle = 'rgba(5, 7, 18, 0.55)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = '800 32px Inter, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSED', W / 2, H / 2 - 6);
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Press P or Space to resume', W / 2, H / 2 + 22);
+    }
     ctx.restore();
   }
 
